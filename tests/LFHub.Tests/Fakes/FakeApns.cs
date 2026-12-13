@@ -57,9 +57,13 @@ internal sealed class FakeApns : IApnsClient
         return Task.FromResult(Result);
     }
 
-    public Task<PushResult> SendLatestBgAsync(ApnsConfig cfg, string subtitle, CancellationToken ct)
+    public List<JsonObject?> LatestBgContacts { get; } = [];
+
+    public Task<PushResult> SendLatestBgAsync(ApnsConfig cfg, string subtitle, CancellationToken ct,
+        JsonObject? contact = null)
     {
         LatestBg.Add(subtitle);
+        LatestBgContacts.Add((JsonObject?)contact?.DeepClone());
         return Task.FromResult(Result);
     }
 

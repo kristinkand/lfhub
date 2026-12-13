@@ -285,7 +285,12 @@ push of an earlier firing, or of a test alarm, uses up its token and records not
   in LoopFollow, its sound goes on until it is handled, snoozed or Snooze All
   begins: being off does not silence it, and it repeats like any other alarm.
 - With `persistentNotification`, a "Latest BG" notification goes out once per
-  new reading when no alarm fired.
+  new reading when no alarm fired. To an app that reports the feature
+  `contactImage` it also carries `mutable-content` and
+  `"lfhubContact": {"mgdl", "previous", "direction", "iob"}` (the newest reading and the
+  one before it in mg/dL, its direction and the IOB; absent values left out), from which
+  the app's notification service extension redraws its BG contact images while the app
+  sleeps in Hub mode.
 
 Not everything in the app's alarm settings applies to the hub's alarms:
 
