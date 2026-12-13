@@ -288,8 +288,9 @@ push of an earlier firing, or of a test alarm, uses up its token and records not
 - With `persistentNotification`, a "Latest BG" notification goes out once per
   new reading when no alarm fired. To an app that reports the feature
   `contactImage` it also carries `mutable-content` and
-  `"lfhubContact": {"mgdl", "previous", "direction", "iob"}` (the newest reading and the
-  one before it in mg/dL, its direction and the IOB; absent values left out), from which
+  `"lfhubContact": {"mgdl", "previous", "at", "direction", "iob"}` (the newest reading and
+  the one before it in mg/dL, when it was taken in Unix seconds, its direction and the IOB;
+  absent values left out), from which
   the app's notification service extension redraws its BG contact images while the app
   sleeps in Hub mode.
 

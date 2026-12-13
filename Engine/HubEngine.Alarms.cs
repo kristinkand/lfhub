@@ -258,13 +258,17 @@ public sealed partial class HubEngine
 
     /// <summary>
     /// The values LoopFollow's contact images show, raw: the newest reading and the one before it
-    /// in mg/dL, its direction and the IOB. The app formats them as it formats its own.
+    /// in mg/dL, when it was taken (Unix seconds), its direction and the IOB. The app formats them as it formats its own.
     /// </summary>
     internal static JsonObject? ContactValues(AlarmData data, string? direction)
     {
         var readings = data.BgReadings;
         if (readings.Count == 0) return null;
-        var values = new JsonObject { ["mgdl"] = readings[^1].Sgv };
+        var values = new JsonObject
+        {
+            ["mgdl"] = readings[^1].Sgv,
+            ["at"] = (long)(readings[^1].Date - DateTime.UnixEpoch).TotalSeconds,
+        };
         if (readings.Count >= 2) values["previous"] = readings[^2].Sgv;
         if (direction is not null) values["direction"] = direction;
         if (data.Iob is { } iob) values["iob"] = iob;

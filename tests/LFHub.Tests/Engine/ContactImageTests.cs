@@ -29,6 +29,7 @@ public class ContactImageTests
         Assert.NotNull(contact);
         Assert.Equal(125, contact!["mgdl"]!.GetValue<int>());
         Assert.Equal(120, contact["previous"]!.GetValue<int>());
+        Assert.NotNull(contact["at"]);
     }
 
     [Fact]
