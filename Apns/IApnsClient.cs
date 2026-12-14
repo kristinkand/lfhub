@@ -29,8 +29,9 @@ public interface IApnsClient
         AlarmStopReason reason, CancellationToken ct);
 
     /// <param name="contact">The values the app's notification service extension redraws the contact images with; null without.</param>
+    /// <param name="quiet">Delivered passively, without a sound.</param>
     Task<PushResult> SendLatestBgAsync(ApnsConfig cfg, string subtitle, CancellationToken ct,
-        System.Text.Json.Nodes.JsonObject? contact = null);
+        System.Text.Json.Nodes.JsonObject? contact = null, bool quiet = false);
 
     Task<PushResult> SendSpeakAsync(ApnsConfig cfg, string title, int current, int previous, string language,
         bool mmol, DateTime nowUtc, CancellationToken ct);

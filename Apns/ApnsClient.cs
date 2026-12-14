@@ -190,15 +190,18 @@ public sealed class ApnsClient : IApnsClient, IDisposable
     /// with the default sound, sent once per new reading.
     /// </summary>
     public Task<PushResult> SendLatestBgAsync(ApnsConfig cfg, string subtitle, CancellationToken ct,
-        JsonObject? contact = null)
+        JsonObject? contact = null, bool quiet = false)
     {
         var aps = new JsonObject
         {
             ["alert"] = Alert("Latest BG", subtitle, null),
             ["category"] = "category",
             ["thread-id"] = "lfhub-latest-bg",
-            ["sound"] = "default",
         };
+        if (quiet)
+            aps["interruption-level"] = "passive";
+        else
+            aps["sound"] = "default";
         var payload = new JsonObject { ["aps"] = aps };
         // The app's notification service extension redraws the contact images with these values.
         if (contact is not null)

@@ -230,7 +230,7 @@ public sealed partial class HubEngine
         if (send is not null)
             await DeliverAlarmAsync(device, send, ct);
 
-        if (evaluation is not null && evaluation.Fire is null && settings.PersistentNotification)
+        if (evaluation is not null && evaluation.Fire is null && (settings.PersistentNotification || ContactWanted(device, settings)))
             await LatestBgAsync(device, state, settings, now, ct);
     }
 
@@ -255,6 +255,10 @@ public sealed partial class HubEngine
 
     /// <summary>The app's notification service extension redraws its BG contacts from the Latest BG push.</summary>
     internal const string ContactImageFeature = "contactImage";
+
+    /// <summary>The app redraws its contact images from the Latest BG push and has the contact trick on.</summary>
+    private static bool ContactWanted(Device device, ClientSettings settings) =>
+        settings.ContactEnabled && device.HasFeature(ContactImageFeature);
 
     /// <summary>
     /// The values LoopFollow's contact images show, raw: the newest reading and the one before it
@@ -287,9 +291,12 @@ public sealed partial class HubEngine
         if (state.BuildAlarmData(settings, now) is not { } data) return;
 
         _latestBgNotified[device.Id] = reading.At;
+        // Sent for the contact images alone (Persistent Notification off), it comes quietly: no
+        // sound, no buzz on the watch, no lit screen.
         var result = await _apns.SendLatestBgAsync(device.Apns!,
             AlarmEvaluator.Subtitle(data, settings.Mmol, state.LatestDirection), ct,
-            device.HasFeature(ContactImageFeature) ? ContactValues(data, state.LatestDirection) : null);
+            device.HasFeature(ContactImageFeature) ? ContactValues(data, state.LatestDirection) : null,
+            quiet: !settings.PersistentNotification);
         await TrackPushAsync(device.Id, result, PushKind.Device);
         if (!result.Delivered)
             _log.LogWarning("Latest BG notification to {Device} failed: {Status}", device.Id, result.Status);
